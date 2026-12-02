@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阳光的旅程 · 太阳能发电与变配科普演示</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#08111f; --bg2:#0f2138;
+  --card:rgba(23,44,71,.62); --card2:rgba(30,58,92,.55);
+  --line:rgba(96,138,178,.28); --line2:rgba(96,138,178,.16);
+  --txt:#eaf3fc; --sub:#a6c2dc; --mut:#7190ad;
+  --sun:#ffc857; --sun2:#ff9f43; --elec:#4fd1c5; --elec2:#38bdf8;
+  --ok:#4ade80; --warn:#f87171; --radius:20px;
+  --shadow:0 18px 50px rgba(2,10,22,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);
+  color:var(--txt); line-height:1.7; min-height:100vh; overflow-x:hidden;
+}
+/* 背景光斑与网格 */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(255,159,67,.16), transparent 60%),
+    radial-gradient(800px 600px at 100% 10%, rgba(56,189,248,.14), transparent 55%),
+    radial-gradient(900px 700px at 50% 110%, rgba(79,209,197,.12), transparent 60%),
+    linear-gradient(170deg,#08111f 0%,#0f2138 55%,#0a1828 100%);
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:-1; opacity:.35;
+  background-image:linear-gradient(rgba(120,170,210,.06) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(120,170,210,.06) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%);
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ===== Hero ===== */
+header.hero{padding:72px 0 34px;text-align:center;position:relative}
+.hero .tag{
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.22em;
+  color:var(--sun);border:1px solid rgba(255,200,87,.3);border-radius:999px;
+  padding:8px 18px;margin-bottom:26px;background:rgba(255,200,87,.07);
+  backdrop-filter:blur(8px);
+}
+.hero .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sun);box-shadow:0 0 10px var(--sun)}
+.hero h1{
+  font-size:clamp(30px,5vw,50px);font-weight:900;letter-spacing:.03em;line-height:1.25;
+  background:linear-gradient(120deg,#fff 20%,#cfe6f7 55%,var(--sun) 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero h1 .hl{
+  background:linear-gradient(120deg,var(--sun),var(--sun2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{max-width:660px;margin:18px auto 0;color:var(--sub);font-size:16px}
+
+/* ===== 导航锚点 ===== */
+nav.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:30px 0 8px}
+nav.tabs a{
+  color:var(--sub);text-decoration:none;font-size:14px;padding:9px 18px;
+  border:1px solid var(--line);border-radius:999px;transition:.25s;
+  background:rgba(255,255,255,.03);backdrop-filter:blur(6px);
+}
+nav.tabs a:hover{color:var(--txt);border-color:var(--elec);background:rgba(79,209,197,.1);transform:translateY(-2px)}
+
+section{padding:46px 0}
+.sec-title{font-size:25px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:14px}
+.sec-title::before{content:"";width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--sun),var(--sun2));box-shadow:0 6px 18px rgba(255,159,67,.35)}
+.sec-sub{color:var(--sub);font-size:14px;margin-bottom:28px;padding-left:40px}
+
+/* ===== 流程图 ===== */
+.flow-board{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:30px 22px;overflow-x:auto;box-shadow:var(--shadow);
+  backdrop-filter:blur(14px);position:relative;
+}
+.flow-board::before{
+  content:"";position:absolute;inset:0;border-radius:var(--radius);pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 30%);
+}
+.flow{display:flex;align-items:stretch;gap:0;min-width:980px;position:relative}
+.node{flex:1;display:flex;flex-direction:column;align-items:center;gap:11px;cursor:pointer;padding:16px 8px;border-radius:16px;transition:.25s;border:1px solid transparent}
+.node:hover{background:rgba(79,209,197,.07);transform:translateY(-3px)}
+.node.active{background:rgba(255,200,87,.09);border-color:rgba(255,200,87,.35)}
+.node .icon{
+  width:76px;height:76px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,var(--card2),rgba(20,38,62,.8));border:1px solid var(--line);
+  transition:.25s;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.node:hover .icon{border-color:rgba(79,209,197,.5)}
+.node.active .icon{border-color:var(--sun);box-shadow:0 0 28px rgba(255,200,87,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+.node .icon svg{width:40px;height:40px}
+.node .name{font-weight:700;font-size:15px}
+.node .meta{font-size:12px;color:var(--mut);text-align:center}
+.arrow{flex:0 0 54px;display:flex;align-items:center;justify-content:center;position:relative}
+.arrow svg{width:54px;height:24px}
+.arrow .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--elec);box-shadow:0 0 12px var(--elec);animation:flow 2.2s linear infinite}
+.arrow:nth-of-type(2) .dot{animation-delay:.4s}
+.arrow:nth-of-type(3) .dot{animation-delay:.8s}
+.arrow:nth-of-type(4) .dot{animation-delay:1.2s}
+.arrow:nth-of-type(5) .dot{animation-delay:1.6s}
+@keyframes flow{0%{left:10%;opacity:0}20%{opacity:1}80%{opacity:1}100%{left:88%;opacity:0}}
+
+/* 详情面板 */
+.detail{margin-top:24px;background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:grid;grid-template-columns:1.05fr 1.15fr;gap:28px;backdrop-filter:blur(10px);align-items:start}
+.shot{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a1626;box-shadow:0 14px 34px rgba(2,10,22,.45)}
+.shot img{width:100%;display:block;object-fit:cover;aspect-ratio:4/3;transition:transform .5s ease}
+.shot:hover img{transform:scale(1.03)}
+.shot .cap{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 10px;font-size:12px;line-height:1.5;color:#dbeaf8;background:linear-gradient(180deg,transparent,rgba(5,12,22,.86))}
+.shot .cap em{display:block;font-style:normal;font-size:11px;color:#8fb0ca;margin-top:2px}
+.shot .cap em a{color:#8fd8d0;text-decoration:none;border-bottom:1px dashed rgba(143,216,208,.5)}
+.shot .cap em a:hover{color:#fff}
+.shot.small{margin-top:12px}
+.shot.small img{aspect-ratio:16/9}
+.shot.small .cap{padding:20px 12px 8px;font-size:11.5px}
+.detail h3{font-size:19px;color:var(--sun);margin-bottom:10px}
+.detail p{color:var(--sub);font-size:15px}
+.detail .spec{background:rgba(8,17,31,.55);border:1px solid var(--line2);border-radius:14px;padding:18px;margin-top:16px}
+.detail .spec .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.detail .spec .row:last-child{border-bottom:none}
+.detail .spec .row b{color:var(--elec);text-align:right}
+.steps{display:flex;gap:10px;margin-top:20px;align-items:center}
+.steps button{
+  background:linear-gradient(135deg,var(--card2),rgba(30,58,92,.7));color:var(--txt);
+  border:1px solid var(--line);border-radius:12px;padding:10px 20px;cursor:pointer;font-size:14px;transition:.25s;
+}
+.steps button:hover{border-color:var(--elec);transform:translateY(-2px)}
+.steps .idx{color:var(--mut);font-size:13px}
+
+/* ===== 控制台 ===== */
+.panel{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+.controls,.gauge{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;
+  box-shadow:var(--shadow);backdrop-filter:blur(14px);
+}
+.ctrl{margin-bottom:24px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl label{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin-bottom:12px}
+.ctrl label output{color:var(--sun);font-weight:700}
+input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--elec2),var(--elec));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;cursor:pointer;border:4px solid var(--sun);box-shadow:0 0 14px rgba(255,200,87,.5)}
+.weather{display:flex;gap:10px}
+.weather button{flex:1;padding:11px 0;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--sub);cursor:pointer;font-size:14px;transition:.25s}
+.weather button:hover{border-color:var(--elec)}
+.weather button.on{border-color:var(--sun);color:var(--sun);background:rgba(255,200,87,.12);box-shadow:0 0 18px rgba(255,200,87,.15)}
+
+.gauge h3{font-size:15px;color:var(--sub);margin-bottom:20px;font-weight:500}
+.metric{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.metric .box{background:rgba(8,17,31,.5);border:1px solid var(--line2);border-radius:16px;padding:20px;position:relative;overflow:hidden}
+.metric .box::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--elec2),var(--elec));opacity:.6}
+.metric .box .k{font-size:13px;color:var(--mut);margin-bottom:8px}
+.metric .box .v{font-size:28px;font-weight:900;background:linear-gradient(120deg,#fff,var(--elec));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.metric .box .v small{font-size:13px;color:var(--sub);font-weight:400;-webkit-text-fill-color:var(--sub)}
+.metric .box.wide{grid-column:span 2}
+.bar{height:10px;border-radius:8px;background:var(--line2);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--elec2),var(--elec));transition:width .3s;box-shadow:0 0 12px rgba(79,209,197,.5)}
+.loss{margin-top:18px;font-size:13px;color:var(--mut)}
+.loss span{color:var(--warn)}
+
+/* ===== 知识卡片 ===== */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px}
+.kcard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+  transition:.25s;position:relative;overflow:hidden;backdrop-filter:blur(12px);
+}
+.kcard::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--sun),var(--elec));opacity:0;transition:.25s}
+.kcard:hover{border-color:rgba(79,209,197,.45);transform:translateY(-5px);box-shadow:0 16px 40px rgba(2,10,22,.5)}
+.kcard:hover::before{opacity:1}
+.kcard .num{font-size:13px;color:var(--sun);letter-spacing:.15em;margin-bottom:12px}
+.kcard h4{font-size:17px;margin-bottom:10px}
+.kcard p{font-size:14px;color:var(--sub)}
+.kcard .kw{display:inline-block;margin-top:14px;font-size:12px;color:var(--elec);border:1px solid rgba(79,209,197,.3);border-radius:9px;padding:5px 11px;background:rgba(79,209,197,.06)}
+
+/* ===== 测验 ===== */
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.q{margin-bottom:26px}
+.q .qt{font-size:16px;font-weight:700;margin-bottom:14px}
+.q .opts{display:grid;gap:10px}
+.q .opts button{text-align:left;padding:14px 18px;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;font-size:14px;transition:.2s}
+.q .opts button:hover{border-color:var(--elec);background:rgba(79,209,197,.06)}
+.q .opts button.right{border-color:var(--ok);background:rgba(74,222,128,.12)}
+.q .opts button.wrong{border-color:var(--warn);background:rgba(248,113,113,.12)}
+.q .fb{margin-top:10px;font-size:13px;color:var(--sub);display:none}
+.quiz-score{margin-top:10px;font-weight:700;color:var(--sun)}
+
+/* ===== 配图 ===== */
+.hero-banner{margin:32px auto 0;max-width:980px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);position:relative}
+.hero-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(8,17,31,.55));pointer-events:none}
+.hero-banner img{width:100%;display:block;object-fit:cover;aspect-ratio:16/8.2}
+.know-head{margin-bottom:28px;max-width:880px}
+.know-head .lead p{color:var(--sub);font-size:15px;border-left:3px solid rgba(255,200,87,.5);padding-left:16px}
+
+
+/* ===== 图片来源 ===== */
+.src-list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px 24px;backdrop-filter:blur(12px);box-shadow:var(--shadow)}
+.src-list .row{display:grid;grid-template-columns:1.15fr .8fr 2.2fr;gap:16px;align-items:center;padding:13px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.src-list .row:last-child{border-bottom:none}
+.src-list .row b{font-weight:600;color:var(--txt)}
+.src-list .row .use{color:var(--mut);font-size:12.5px}
+.src-list .row a{color:var(--elec);text-decoration:none;border-bottom:1px dashed rgba(79,209,197,.45);word-break:break-all}
+.src-list .row a:hover{color:#fff}
+.src-note{margin-top:14px;font-size:12.5px;color:var(--mut);line-height:1.8}
+
+/* 入场动画 */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+footer{padding:38px 0 50px;text-align:center;color:var(--mut);font-size:13px}
+
+@media(max-width:860px){
+  .detail,.panel{grid-template-columns:1fr}
+  .metric{grid-template-columns:1fr}
+  .metric .box.wide{grid-column:span 1}
+  .sec-sub{padding-left:0}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">科普互动演示 · 新能源</span>
+    <h1>阳光的旅程：<span class="hl">从一缕光到一度电</span></h1>
+    <p>跟踪太阳光从照射光伏板开始，经过汇流、逆变、升压，最终进入配电网络、点亮千家万户的完整过程。点击流程节点查看每一环的作用。</p>
+    <nav class="tabs">
+      <a href="#flow">发电变配全流程</a>
+      <a href="#lab">互动能量实验室</a>
+      <a href="#know">核心知识点</a>
+      <a href="#quiz">知识小测验</a>
+      <a href="#source">图片来源</a>
+    </nav>
+    <div class="hero-banner">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UrgXb02tGo8TyTx2NHVcMq4fnCh" alt="日落时分的太阳能光伏电站航拍实景">
+    </div>
+  </div>
+</header>
+
+<!-- ===== 流程 ===== -->
+<section id="flow" class="reveal">
+  <div class="wrap">
+    <h2 class="sec-title">一、发电与变配全流程</h2>
+    <p class="sec-sub">六步走通一条光伏并网链路，点击任意节点即可查看该环节的现实实物照片、原理与作用。</p>
+
+    <div class="flow-board">
+      <div class="flow" id="flowNodes">
+        <!-- 节点由 JS 渲染 -->
+      </div>
+      <div class="detail" id="detail"></div>
+      <div class="steps">
+        <button id="prevBtn">上一步</button>
+        <button id="nextBtn">下一步</button>
+        <span class="idx" id="stepIdx"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 互动实验室 ===== -->
+<section id="lab" class="reveal">
+  <div class="wrap">
+    <h2 class="sec-title">二、互动能量实验室</h2>
+    <p class="sec-sub">拖动滑块、切换天气，观察光照条件如何影响每一环的电量输出（示例模型，仅作科普演示）。</p>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctrl">
+          <label>天气状况</label>
+          <div class="weather" id="weather">
+            <button data-w="sun" class="on">晴天</button>
+            <button data-w="cloud">多云</button>
+            <button data-w="night">夜晚</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <label>光照强度 <output id="irradVal">100%</output></label>
+          <input type="range" id="irrad" min="0" max="100" value="100">
+        </div>
+        <div class="ctrl">
+          <label>面板倾角 <output id="tiltVal">25°</output></label>
+          <input type="range" id="tilt" min="0" max="60" value="25">
+        </div>
+        <div class="ctrl">
+          <label>环境温度 <output id="tempVal">25℃</output></label>
+          <input type="range" id="temp" min="-10" max="50" value="25">
+        </div>
+      </div>
+
+      <div class="gauge">
+        <h3>实时输出估算（按 1kW 装机容量示例）</h3>
+        <div class="metric">
+          <div class="box">
+            <div class="k">光伏直流功率</div>
+            <div class="v" id="dcPower">0 <small>W</small></div>
+          </div>
+          <div class="box">
+            <div class="k">逆变后交流功率</div>
+            <div class="v" id="acPower">0 <small>W</small></div>
+          </div>
+          <div class="box wide">
+            <div class="k">今日预估发电量（有效日照 4 小时）</div>
+            <div class="v" id="dailyKwh">0 <small>kWh</small></div>
+            <div class="bar"><i id="dailyBar" style="width:0%"></i></div>
+          </div>
+        </div>
+        <p class="loss">环节损耗估算：逆变效率约 <span>97%</span>，升压与线路损耗约 <span>3%</span>，温度每升高 1℃ 出力略降。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 知识卡片 ===== -->
+<section id="know" class="reveal">
+  <div class="wrap">
+    <h2 class="sec-title">三、核心知识点</h2>
+    <p class="sec-sub">把流程里容易混淆的概念拆开讲清楚。</p>
+    <div class="know-head">
+      <div class="lead">
+        <p>一块光伏电池板之所以能发电，靠的是半导体材料在光照下产生的“光生伏打效应”：光子撞击硅片、激发电子定向移动，直流电由此产生；再经过汇流、逆变、升压与逐级降压，最终变成千家万户可用的交流电。下面六张卡片，把这条链路里的关键概念逐一拆开。</p>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="kcard">
+        <div class="num">01 / 光生伏打效应</div>
+        <h4>光怎么变成电？</h4>
+        <p>太阳光中的光子击中光伏电池里的半导体硅片，把能量传给电子，使电子脱离原子定向移动，从而在电池两端形成直流电。</p>
+        <span class="kw">直流电 DC</span>
+      </div>
+      <div class="kcard">
+        <div class="num">02 / 汇流箱</div>
+        <h4>为什么要先汇流？</h4>
+        <p>一串光伏板各自产生低压直流电，汇流箱把多路直流汇集到一起，并配备熔断器、防雷与监测装置，统一送入下一级。</p>
+        <span class="kw">多路汇集 · 保护监测</span>
+      </div>
+      <div class="kcard">
+        <div class="num">03 / 逆变器</div>
+        <h4>直流如何变交流？</h4>
+        <p>家里和电网用的都是交流电。逆变器通过功率开关器件高速通断，把平稳的直流电“裁剪”成与电网同频同相的正弦交流电。</p>
+        <span class="kw">DC → AC</span>
+      </div>
+      <div class="kcard">
+        <div class="num">04 / 升压变压器</div>
+        <h4>为什么要升高电压？</h4>
+        <p>光伏发出来的电压较低，远距离输送时电流越大线路发热损耗越高。变压器升高电压、减小电流，就能把电高效送往远处。</p>
+        <span class="kw">高压输电 · 降损</span>
+      </div>
+      <div class="kcard">
+        <div class="num">05 / 配电环节</div>
+        <h4>电怎么送到用户家？</h4>
+        <p>高压电到达城市或园区后，再经降压变压器逐级降到 10kV、220/380V，通过配电柜和线路分配到小区、工厂与家庭。</p>
+        <span class="kw">降压 · 分配</span>
+      </div>
+      <div class="kcard">
+        <div class="num">06 / 并网与平衡</div>
+        <h4>发多了用不完怎么办？</h4>
+        <p>并网系统会把多余电力送入电网，不足时再从电网取用；逆变器需时刻跟随电网频率与相位，保证平稳接入、不掉网。</p>
+        <span class="kw">双向平衡</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 测验 ===== -->
+<section id="quiz" class="reveal">
+  <div class="wrap">
+    <h2 class="sec-title">四、知识小测验</h2>
+    <p class="sec-sub">选完即可查看对错，检验一下刚才的收获。</p>
+    <div class="quiz" id="quizBox"></div>
+    <div class="quiz-score" id="score"></div>
+  </div>
+</section>
+
+
+<!-- ===== 图片来源 ===== -->
+<section id="source" class="reveal">
+  <div class="wrap">
+    <h2 class="sec-title">五、图片来源与版权说明</h2>
+    <p class="sec-sub">页面所用图片来源如下；图片仅用于非营利的科普教学演示，版权归原作者及原发布平台所有。</p>
+    <div class="src-list">
+      <div class="row" style="color:var(--mut);font-size:12.5px;letter-spacing:.05em"><span>图片内容</span><span>使用位置</span><span>来源与链接</span></div>
+      <div class="row"><b>日落时的光伏电站航拍</b><span class="use">首页横幅</span><a href="https://stock.tuchong.com/image/detail/1714663859346997258" target="_blank" rel="noopener">图虫创意 stock.tuchong.com</a></div>
+      <div class="row"><b>太阳与云层</b><span class="use">节点① 太阳光</span><a href="https://unsplash.com/photos/white-clouds-and-blue-sky-during-daytime--nh9fWBUWFk" target="_blank" rel="noopener">Unsplash unsplash.com</a></div>
+      <div class="row"><b>地面电站光伏组件阵列</b><span class="use">节点② 光伏阵列</span><a href="https://news.cgtn.com/news/2023-06-29/Agriculture-plus-green-energy-shines-in-Shandong-farm-1l1YVeyQ4sE/index.html" target="_blank" rel="noopener">CGTN 报道配图（CFP）</a></div>
+      <div class="row"><b>光伏汇流箱（开箱）</b><span class="use">节点③ 汇流箱</span><a href="https://chinese.alibaba.com/g/combiner-box-ip65-pv-12.html" target="_blank" rel="noopener">阿里巴巴国际站商品页</a></div>
+      <div class="row"><b>工商业组串式逆变器</b><span class="use">节点④ 逆变器</span><a href="https://www.wedoany.com/zh-cn/" target="_blank" rel="noopener">万帮数字能源官网</a></div>
+      <div class="row"><b>变电站油浸式升压变压器</b><span class="use">节点⑤ 升压变压器</span><a href="https://stock.tuchong.com/image/detail/989873800214478854" target="_blank" rel="noopener">图虫创意 stock.tuchong.com</a></div>
+      <div class="row"><b>低压成套开关柜</b><span class="use">节点⑥ 配电环节</span><a href="http://www.ahdre.com/display_3009.html" target="_blank" rel="noopener">安徽得润电气官网</a></div>
+      <div class="row"><b>夜间亮灯的居民小区</b><span class="use">节点⑥ 用户侧</span><a href="https://stock.tuchong.com/image/detail/1528568930758295564" target="_blank" rel="noopener">图虫创意 stock.tuchong.com</a></div>
+    </div>
+    <p class="src-note">说明：以上链接为图片原始发布页面，仅作来源追溯之用；页面中的功率、损耗等数值为教学示例估算，不作为工程设计依据。</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">本页面为科普演示用途，功率与损耗数值为示例估算，不代表具体工程设计参数；图片来源详见「图片来源与版权说明」。</div>
+</footer>
+
+<script>
+/* ============ 流程节点数据 ============ */
+const nodes = [
+  {
+    name:"太阳光", meta:"能量来源",
+    img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GJ0PbQtfnof2isxwESRcEEj8n1g",
+    cap:"晴天正午的太阳与云层",
+    src:"Unsplash 图库 · 摄影作品",
+    srcUrl:"https://unsplash.com/photos/white-clouds-and-blue-sky-during-daytime--nh9fWBUWFk",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+    title:"① 太阳辐射：能量的起点",
+    desc:"太阳每秒向四面八方辐射电磁波，其中可见光与近红外光到达地面。光伏板接收的辐照越强，单位面积可转化的能量就越多；角度、云层和温度都会影响最终出力。",
+    spec:[["主要能量形式","光辐射能"],["影响因素","辐照 · 角度 · 天气 · 温度"],["对应输出","直流电能的原料"]]
+  },
+  {
+    name:"光伏阵列", meta:"光 → 直流电",
+    img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NCccbo53Fo5f9kxRprRcfLydn2g",
+    cap:"地面光伏电站成排组件阵列",
+    src:"CGTN 报道配图 · CFP",
+    srcUrl:"https://news.cgtn.com/news/2023-06-29/Agriculture-plus-green-energy-shines-in-Shandong-farm-1l1YVeyQ4sE/index.html",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#4fd1c5" stroke-width="1.6"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M3 11h18M9 5v12M15 5v12M9 11h6"/></svg>',
+    title:"② 光伏板：光生伏打效应",
+    desc:"众多晶硅电池片封装成组件，再串联成阵列。光子激发半导体中的电子产生定向流动，组件两端输出低压直流电；串联提升电压，并联提升电流。",
+    spec:[["输出类型","直流电（DC）"],["典型组件电压","数十伏"],["关键材料","晶体硅 / 薄膜"]]
+  },
+  {
+    name:"汇流箱", meta:"多路汇集 + 保护",
+    img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TkowbtZhBopDqJxLE7pcB3nonNc",
+    cap:"打开箱盖的汇流箱：熔断器与接线端子",
+    src:"阿里巴巴国际站 · 智能光伏汇流箱商品页",
+    srcUrl:"https://chinese.alibaba.com/g/combiner-box-ip65-pv-12.html",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/><circle cx="17" cy="16" r="1.2" fill="#38bdf8"/></svg>',
+    title:"③ 汇流箱：汇集与防护",
+    desc:"每一路光伏串先接入汇流箱，直流在这里被汇集为几路总输出。箱内装有直流熔断器、防雷器和监测回路，发生短路、过流或雷击时快速切断，保护后续设备。",
+    spec:[["作用","多路直流汇集"],["保护器件","熔断器 · 防雷器"],["状态监测","电流 / 电压采集"]]
+  },
+  {
+    name:"逆变器", meta:"DC → AC",
+    img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H875b4ncboesdVxEPzRcValenmh",
+    cap:"工商业组串式光伏逆变器",
+    src:"万帮数字能源 · Metis 60 产品页",
+    srcUrl:"https://www.wedoany.com/zh-cn/",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff9f43" stroke-width="1.6"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>',
+    title:"④ 逆变器：直流变交流",
+    desc:"电网与家电使用交流电，逆变器是这一环的核心。它通过 IGBT 等功率器件高速开关，把直流电调制成频率 50Hz、相位与电网一致的正弦交流电，并完成最大功率点跟踪（MPPT）。",
+    spec:[["转换","直流 → 交流"],["并网频率","50 Hz"],["典型效率","约 96%–98%"]]
+  },
+  {
+    name:"升压变压器", meta:"提升电压",
+    img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IkxgbybwvogLAnxog94cdG5Pncd",
+    cap:"变电站内的油浸式升压变压器",
+    src:"图虫创意 · 配电站变压器摄影",
+    srcUrl:"https://stock.tuchong.com/image/detail/989873800214478854",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.6"><path d="M7 5c-2 2-2 5 0 7 2 2 2 5 0 7M12 5c-2 2-2 5 0 7 2 2 2 5 0 7M17 5c-2 2-2 5 0 7 2 2 2 5 0 7"/></svg>',
+    title:"⑤ 升压变压器：为远距离输送做准备",
+    desc:"根据 P=UI，输送同样功率时电压越高、电流越小，线路发热损耗 I²R 就越低。变压器利用电磁感应升高交流电压，把电能送入输配电网络。",
+    spec:[["原理","电磁感应"],["目的","减小电流、降低线损"],["类型","升压 / 降压变压器"]]
+  },
+  {
+    name:"配电与用户", meta:"降压分配到户",
+    img:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TNe4bkfgNosN7gxQ0mwcrHBgnnc",
+    cap:"配电室内的低压成套开关柜",
+    src:"安徽得润电气官网 · 低压配电柜现场图",
+    srcUrl:"http://www.ahdre.com/display_3009.html",
+    img2:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X2aObjWnGoBQbtxEgVNcMgotnQd",
+    cap2:"夜晚亮灯的居民小区：电最终抵达的地方",
+    src2:"图虫创意 · 万家灯火小区夜景摄影",
+    src2Url:"https://stock.tuchong.com/image/detail/1528568930758295564",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#e8f1fa" stroke-width="1.6"><path d="M4 21V10l8-6 8 6v11"/><path d="M9 21v-6h6v6"/></svg>',
+    title:"⑥ 配电与用电：走进千家万户",
+    desc:"高压电经变电站逐级降压，通过配电柜、台区变压器降到 220/380V，再由线路分配到住宅、商铺和工厂。表计计量用电量，多余的光伏电则反向送入电网。",
+    spec:[["入户电压","220 / 380 V"],["环节","降压 · 分配 · 计量"],["流向","用户 ↔ 电网"]]
+  }
+];
+
+const flowEl = document.getElementById('flowNodes');
+const detailEl = document.getElementById('detail');
+let current = 0;
+
+function renderFlow(){
+  flowEl.innerHTML = '';
+  nodes.forEach((n,i)=>{
+    const node = document.createElement('div');
+    node.className = 'node'+(i===current?' active':'');
+    node.innerHTML = `<div class="icon">${n.icon}</div><div class="name">${n.name}</div><div class="meta">${n.meta}</div>`;
+    node.onclick = ()=>{ current=i; renderFlow(); renderDetail(); };
+    flowEl.appendChild(node);
+    if(i<nodes.length-1){
+      const ar = document.createElement('div');
+      ar.className='arrow';
+      ar.innerHTML = `<svg viewBox="0 0 56 24" fill="none" stroke="#2c4a6e" stroke-width="2"><path d="M2 12h44M40 6l8 6-8 6"/></svg><span class="dot"></span>`;
+      flowEl.appendChild(ar);
+    }
+  });
+}
+function renderDetail(){
+  const n = nodes[current];
+  const srcLine = (t) => `<em>图源：<a href="${t.srcUrl}" target="_blank" rel="noopener">${t.src}</a></em>`;
+  const second = n.img2 ? `<div class="shot small"><img src="${n.img2}" alt="${n.cap2}"><div class="cap">${n.cap2}${srcLine({src:n.src2,srcUrl:n.src2Url})}</div></div>` : '';
+  detailEl.innerHTML = `
+    <div>
+      <div class="shot"><img src="${n.img}" alt="${n.cap}"><div class="cap">${n.cap}${srcLine(n)}</div></div>
+      ${second}
+    </div>
+    <div>
+      <h3>${n.title}</h3>
+      <p>${n.desc}</p>
+      <div class="spec">
+        ${n.spec.map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('stepIdx').textContent = `第 ${current+1} / ${nodes.length} 步`;
+}
+document.getElementById('prevBtn').onclick = ()=>{ current=(current-1+nodes.length)%nodes.length; renderFlow(); renderDetail(); };
+document.getElementById('nextBtn').onclick = ()=>{ current=(current+1)%nodes.length; renderFlow(); renderDetail(); };
+renderFlow(); renderDetail();
+
+/* ============ 互动实验室 ============ */
+const irrad=document.getElementById('irrad'), tilt=document.getElementById('tilt'), temp=document.getElementById('temp');
+const irradVal=document.getElementById('irradVal'), tiltVal=document.getElementById('tiltVal'), tempVal=document.getElementById('tempVal');
+let weather='sun';
+const weatherFactor={sun:1, cloud:0.45, night:0};
+
+function calc(){
+  const f = weatherFactor[weather];
+  const irr = irrad.value/100 * f;
+  const tiltAngle = tilt.value;
+  const cosK = Math.max(0.55, Math.cos(Math.abs(tiltAngle-25)*Math.PI/180));
+  const tempK = Math.max(0.8, 1 - (temp.value-25)*0.004);
+  const dc = 1000 * irr * cosK * tempK;
+  const ac = dc * 0.97;
+  const daily = (ac/1000) * 4;
+  irradVal.textContent = Math.round(irrad.value*f)+'%';
+  tiltVal.textContent = tilt.value+'°';
+  tempVal.textContent = temp.value+'℃';
+  document.getElementById('dcPower').innerHTML = Math.round(dc)+' <small>W</small>';
+  document.getElementById('acPower').innerHTML = Math.round(ac)+' <small>W</small>';
+  document.getElementById('dailyKwh').innerHTML = daily.toFixed(2)+' <small>kWh</small>';
+  document.getElementById('dailyBar').style.width = Math.min(100, daily/4*100)+'%';
+}
+[irrad,tilt,temp].forEach(el=>el.oninput=calc);
+document.querySelectorAll('#weather button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#weather button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); weather=b.dataset.w; calc();
+  };
+});
+calc();
+
+/* ============ 测验 ============ */
+const quiz = [
+  {q:"光伏板直接产生的是什么电？", opts:["交流电（AC）","直流电（DC）","高压电","脉冲电"], a:1, fb:"光伏电池靠电子定向移动产生直流电，需要逆变器才能变成交流电。"},
+  {q:"把直流电变成家用交流电的设备是？", opts:["变压器","汇流箱","逆变器","配电柜"], a:2, fb:"逆变器完成 DC→AC 的转换，并保证与电网同频同相。"},
+  {q:"远距离输电时升高电压的主要目的是？", opts:["提高发电效率","减小电流、降低线路发热损耗","让电更快到达","增加发电量"], a:1, fb:"功率不变时电压越高电流越小，I²R 线路损耗随之下降。"}
+];
+const quizBox=document.getElementById('quizBox');
+let answered=0, correct=0;
+quiz.forEach((item,qi)=>{
+  const div=document.createElement('div');
+  div.className='q';
+  div.innerHTML=`<div class="qt">${qi+1}. ${item.q}</div><div class="opts">`+
+    item.opts.map((o,oi)=>`<button data-q="${qi}" data-o="${oi}">${o}</button>`).join('')+
+    `</div><div class="fb"></div>`;
+  quizBox.appendChild(div);
+});
+quizBox.querySelectorAll('button').forEach(btn=>{
+  btn.onclick=()=>{
+    const qi=+btn.dataset.q, oi=+btn.dataset.o, item=quiz[qi];
+    const qEl=btn.closest('.q');
+    if(qEl.dataset.done) return;
+    qEl.dataset.done='1'; answered++;
+    const right = oi===item.a;
+    if(right) correct++;
+    qEl.querySelectorAll('button').forEach((b,bi)=>{
+      if(bi===item.a) b.classList.add('right');
+      else if(bi===oi) b.classList.add('wrong');
+      b.disabled=true;
+    });
+    const fb=qEl.querySelector('.fb');
+    fb.style.display='block';
+    fb.textContent=(right?'回答正确。':'答错了。')+item.fb;
+    if(answered===quiz.length){
+      document.getElementById('score').textContent=`测验完成：答对 ${correct} / ${quiz.length} 题`;
+    }
+  };
+});
+
+/* ============ 滚动入场动画 ============ */
+const io=new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
